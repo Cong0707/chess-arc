@@ -1,0 +1,83 @@
+plugins {
+    id "java"
+    id "org.jetbrains.kotlin.jvm" version "2.3.0-Beta1"
+    id "org.jetbrains.kotlin.kapt" version "2.3.0-Beta1"
+}
+
+sourceSets.main.java.srcDirs = [ "src/" ]
+sourceSets.main.kotlin.srcDirs = [ "src/" ]
+
+kotlin {
+    jvmToolchain(21)
+}
+
+project.ext.mainClassName = "io.github.cong.chess.desktop.DesktopLauncher"
+project.ext.assetsDir = new File("../core/assets")
+
+task run(dependsOn: classes, type: JavaExec) {
+    main = project.mainClassName
+    classpath = sourceSets.main.runtimeClasspath
+    standardInput = System.in
+    workingDir = project.assetsDir
+    ignoreExitValue = true
+
+    if(System.getProperty("os.name").toLowerCase().contains("mac")){
+        jvmArgs("-XstartOnFirstThread", "-Djava.awt.headless=true")
+    }
+}
+
+task dist(type: Jar, dependsOn: configurations.runtimeClasspath){
+    dependsOn ":desktop:processResources"
+
+    from files(sourceSets.main.output.classesDirs)
+    from files(sourceSets.main.output.resourcesDir)
+    from {configurations.runtimeClasspath.collect{ it.isDirectory() ? it : zipTree(it) }}
+    from(project.assetsDir)
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+    //use target = all for all platforms
+    def target = project.hasProperty("target") ? project.properties["target"] : "windows";
+    if(target == "windows") exclude('**.so', "**.dylib")
+    if(target == "mac") exclude('**.so', "**.dll")
+    if(target == "linux") exclude('**.dll', "**.dylib")
+    archivesBaseName = appName + "-" + target
+
+    manifest{
+        attributes 'Main-Class': project.mainClassName
+    }
+}
+
+task doZip(type: Zip){
+    def filename = "$appName-windows-${version}"
+
+    from "build/libs/$filename"
+    archiveBaseName = "$appName-windows"
+}
+
+task ikdist{
+    dependsOn dist
+    finalizedBy doZip
+
+    doLast{
+        def filename = "$appName-windows-${version}"
+        def folder = "build/libs/$filename"
+        def args = ["mono", "D:\\IKVM-8.8.1\\ikvmc\\net472\\win-x64\\ikvmc.exe", "-target:winexe", "-static", "-out:build/libs/${filename}.exe", "build/libs/${filename}.jar"]
+        if(file("../core/assets/sprites/icon.ico").exists()){
+            args += ["-win32icon:../core/assets/sprites/icon.ico"]
+        }
+
+        exec{
+            commandLine args
+        }
+
+        copy{
+            from file("build/libs/${filename}.exe")
+            into file(folder)
+        }
+
+        copy{
+            from "$IKVM_DIR/libraries"
+            into folder
+        }
+    }
+}

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="GradleMigrationSettings" migrationVersion="1" />
+  <component name="GradleSettings">
+    <option name="linkedExternalProjectsSettings">
+      <GradleProjectSettings>
+        <option name="externalProjectPath" value="$PROJECT_DIR$" />
+        <option name="modules">
+          <set>
+            <option value="$PROJECT_DIR$/../Arc" />
+            <option value="$PROJECT_DIR$/../Arc/arc-core" />
+            <option value="$PROJECT_DIR$/../Arc/backends" />
+            <option value="$PROJECT_DIR$/../Arc/backends/backend-sdl" />
+            <option value="$PROJECT_DIR$/../Arc/extensions" />
+            <option value="$PROJECT_DIR$/../Arc/extensions/flabel" />
+            <option value="$PROJECT_DIR$/../Arc/extensions/fx" />
+            <option value="$PROJECT_DIR$/../Arc/extensions/recorder" />
+            <option value="$PROJECT_DIR$/../Arc/extensions/tiled" />
+            <option value="$PROJECT_DIR$/../Arc/natives" />
+            <option value="$PROJECT_DIR$/../Arc/natives/natives-desktop" />
+            <option value="$PROJECT_DIR$" />
+            <option value="$PROJECT_DIR$/core" />
+            <option value="$PROJECT_DIR$/desktop" />
+          </set>
+        </option>
+      </GradleProjectSettings>
+    </option>
+  </component>
+</project>

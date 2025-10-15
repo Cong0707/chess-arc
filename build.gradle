@@ -1,0 +1,67 @@
+buildscript{
+    repositories{
+        mavenLocal()
+        mavenCentral()
+        google()
+        maven{ url "https://oss.sonatype.org/content/repositories/snapshots/" }
+        maven{ url "https://jitpack.io" }
+    }
+
+    ext{
+        arcHash = "8bbe39d0f6"
+
+        localArc = !project.hasProperty("release") && new File(rootDir.parent, 'Arc').exists() && !project.hasProperty("noLocalArc")
+
+        arcModule = { String name ->
+            //skip to last submodule
+            name = name.substring(name.lastIndexOf(':') + 1)
+            return "com.github.Anuken${localArc ? "" : ".Arc"}:$name:$arcHash"
+        }
+    }
+
+    dependencies{
+        classpath "com.github.Anuken.Arc:packer:$arcHash"
+        classpath "com.github.Anuken.Arc:arc-core:$arcHash"
+    }
+}
+
+allprojects{
+    version = 'dev'
+
+    ext{
+        appName = "Something"
+    }
+
+    repositories{
+        mavenLocal()
+        mavenCentral()
+        google()
+        maven{ url "https://oss.sonatype.org/content/repositories/snapshots/" }
+        maven{ url "https://oss.sonatype.org/content/repositories/releases/" }
+        maven{ url "https://raw.githubusercontent.com/Zelaux/MindustryRepo/master/repository" }
+        maven{ url 'https://jitpack.io' }
+    }
+}
+
+project(":core"){
+    apply plugin: "java-library"
+
+    dependencies{
+        api arcModule("arc-core")
+        api arcModule("extensions:freetype")
+        api arcModule("extensions:g3d")
+        api arcModule("extensions:arcnet")
+        api arcModule("extensions:fx")
+        api arcModule("extensions:flabel")
+    }
+}
+
+project(":desktop"){
+    apply plugin: "java"
+
+    dependencies{
+        implementation project(":core")
+        implementation arcModule("backends:backend-sdl")
+        implementation arcModule("natives:natives-desktop")
+    }
+}
